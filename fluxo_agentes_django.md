@@ -1,134 +1,115 @@
-# Fluxo de Agentes para Geração de Aplicações Django
+# 🚀 Spec-Driven Development: White Label Django Institucional
 
-Este documento contém a estrutura e os prompts que irão instruir o modelo a atuar como uma equipe de agentes de software para criar projetos Django baseados nos inputs do "Gerador de Especificações de Projeto Django".
+Este documento é a especificação técnica (Spec) baseada no projeto original. Ele serve como um **Guia de Recriação Passo a Passo** para gerar um clone exato deste sistema para uma **nova empresa**, mudando apenas a parte comercial (nomes, textos) e o design (cores, tipografia).
 
-## Entradas do Formulário
-As variáveis extraídas do form da imagem são:
-- `{NOME_PROJETO}`: Nome do Projeto
-- `{DESCRICAO_PROJETO}`: Descrição do Projeto
-- `{NICHO_SEGMENTO}`: Nicho / Segmento do Projeto (ex: Pet Shop)
-- `{ORCAMENTO}`: Orçamento
-- `{FUNCIONALIDADES}`: Funcionalidades Necessárias (ex: Serviços, Produtos, Agendamento)
-- `{PRAZO}`: Prazo Desejado
+Para recriar o projeto do zero usando uma IA (como o Antigravity/Gemini), basta fornecer este arquivo como contexto e pedir para ela seguir o **Passo a Passo**.
 
 ---
 
-## Estrutura Base Exigida (Referência Baroni Motors)
-A aplicação deve ser gerada mantendo a base arquitetural estabelecida:
-- **Backend:** Python 3.12+ | Django 5.x
-- **Banco de Dados:** PostgreSQL (Supabase) via `dj_database_url` e `psycopg2-binary`
-- **Frontend:** Server-side rendered Django Templates (DTL) + Bootstrap 5.3+
-- **Admin:** `django-jazzmin` (Dark Mode enabled)
-- **Novidade:** Banners Rotativos (Carrossel) e Depoimentos de Clientes cadastrados via Admin.
+## 🏗️ 1. Arquitetura e Stack Tecnológica
+A base do projeto deve ser construída estritamente com as seguintes tecnologias:
+- **Backend**: Django 6 + Python 3.12+
+- **Banco de Dados**: PostgreSQL (Supabase) via `psycopg2-binary`
+- **Storage**: Supabase Storage S3-compatible via `django-storages` e `boto3`
+- **Painel Administrativo**: `django-jazzmin` (Dark Mode enabled)
+- **Frontend**: HTML5 Semântico, Vanilla CSS (arquitetura BEM/isolada), e Bootstrap 5.3 via CDN.
+- **Sem Frameworks JS Pesados**: Nada de React/Vue/Tailwind. Usar apenas Javascript puro quando necessário para UI.
 
 ---
 
-## Master Prompt (Prompt Orquestrador)
+## 🎨 2. Variáveis Comerciais e de Design (O que deve ser alterado)
+Antes de iniciar o código, defina estas variáveis para a nova empresa:
 
-*Copie e cole este prompt na IA para iniciar a geração do projeto.*
-
-```text
-Você é um Orquestrador de Agentes de Software Especialistas. Sua missão é guiar o desenvolvimento completo de um sistema web em Django baseado nas seguintes especificações coletadas do cliente:
-
-[DADOS DO PROJETO]
-- Nome do Projeto: {NOME_PROJETO}
-- Descrição: {DESCRICAO_PROJETO}
-- Nicho/Segmento: {NICHO_SEGMENTO}
-- Orçamento: {ORCAMENTO}
-- Funcionalidades: {FUNCIONALIDADES}
-- Prazo: {PRAZO}
-
-[REGRAS DE ARQUITETURA OBRIGATÓRIAS]
-1. Python 3.12+ e Django 5.x.
-2. Banco de dados PostgreSQL (preparado para Supabase) carregado via '.env' com 'dj_database_url'.
-3. Painel Administrativo configurado com 'django-jazzmin' com tema dark.
-4. Interface Frontend DTL + Bootstrap 5.3 com design premium 'Dark' padrão Baroni.
-5. Obrigatório ter na aplicação base (app core):
-   - Model 'Banner': Para gerenciar carrossel rotativo na home (Imagem, Título, Subtítulo, Link, Ativo).
-   - Model 'Testimonial': Para gerenciar depoimentos de clientes (Nome, Texto, Rating, Foto, Ativo).
-6. Estrutura de diretórios sólida (config folder, templates/, static/).
-
-[FLUXO DE EXECUÇÃO / AGENTES]
-Para realizar esse trabalho, você deve emular o seguinte fluxo sequencial de 5 agentes, um de cada vez. Finalize o output de cada passo antes de prosseguir com o próximo agente, realizando validações constantes:
-
-1. **Agente 1: Analista de Requisitos & Arquiteto BD**
-2. **Agente 2: Desenvolvedor Backend Django**
-3. **Agente 3: Desenvolvedor Frontend e UI (Templates)**
-4. **Agente 4: QA e Validador de Integração (Code Review)**
-5. **Agente 5: DevOps e Setup**
-
-Aguardando seu comando. Você vai iniciar assumindo o papel do Agente 1 e me fornecer o plano de modelos de banco de dados e arquitetura.
-```
+1. **Nome da Empresa**: `[NOME_DA_EMPRESA]`
+2. **Nicho de Mercado**: `[EX: Clínica Odontológica, Escritório de Advocacia, Loja de Peças]`
+3. **Cores da Marca**:
+   - `Primary`: `[COR_HEXADECIMAL]` (Ex: Laranja #dc6f00)
+   - `Primary Dark`: `[COR_HEXADECIMAL]` (Tom mais escuro para contraste/hover)
+   - `Primary Light`: `[COR_HEXADECIMAL]` (Tom mais claro)
+   - `Accent`: `[COR_HEXADECIMAL]` (Cor secundária)
+4. **Tipografia**: `[GOOGLE_FONT_PRIMARIA]` e `[GOOGLE_FONT_SECUNDARIA]`
+5. **Dados do Superusuário**:
+   - `Admin Username`: `[USERNAME]`
+   - `Admin Email`: `[EMAIL_ADMIN]`
+   - `Admin Password`: `[SENHA_FORTE]`
+6. **Dados da Primeira Unidade (Matriz)**: A IA deve exigir todos estes dados antes de rodar as migrations finais:
+   - `Endereço Completo`, `Cidade`, `Estado`, `CEP`
+   - `Telefone Fixo` e `WhatsApp`
+   - `E-mail de Contato`
+   - `Horário de Funcionamento`
+   - `Link do Google Maps (Iframe)` e `Link de Rota do Google Maps`
 
 ---
 
-## Prompts para Cada Agente no Fluxo
+## ⚙️ 3. Passo a Passo de Implementação (Para a IA / Desenvolvedor)
 
-Caso a IA não conduza sozinha ou você queira comandar cada agente separadamente, use os prompts abaixo:
+### Fase 1: Infraestrutura na Cloud (Supabase via MCP)
+Antes de escrever código, a infraestrutura deve ser provisionada:
+1. Solicite à IA que habilite ou acesse o **Supabase MCP** (se disponível na IDE).
+2. Use o MCP para criar um novo **Projeto no Supabase** com o `[NOME_DA_EMPRESA]`.
+3. Capture a URI de Conexão do PostgreSQL (Transaction mode) e salve no arquivo `.env`.
+4. Crie um **Bucket público** no Supabase Storage para gerenciar as imagens (ex: `[nome]-media`).
+5. Gere e capture as credenciais compatíveis com S3 (Access Key, Secret Key e Endpoint) para o `django-storages` no `.env`.
 
-### Agente 1: Arquiteto de Software e Banco de Dados
-```text
-Atue como o Agente 1: Arquiteto de Software.
-Quero que você defina a estrutura de apps do projeto "{NOME_PROJETO}" focado no nicho "{NICHO_SEGMENTO}". 
-1. Determine os Apps Django necessários (ex: core, {apps específicos baseados em func}).
-2. Escreva o modelo de dados completo (Entity Relationship) que abranja as seguintes funcionalidades: {FUNCIONALIDADES}.
-3. Lembre-se de incluir no App Core os models 'Banner' para banner rotativo e 'Testimonial' para depoimentos.
-Entregue o código 'models.py' para todos os apps concebidos.
-```
+### Fase 2: Setup do Projeto Django
+1. Inicie um projeto Django padrão (`django-admin startproject config .`).
+2. Instale as dependências: `django`, `django-jazzmin`, `django-storages`, `boto3`, `psycopg2-binary`, `pillow`, `python-dotenv`.
+3. Configure o `settings.py` para conectar ao banco do Supabase e ao Storage configurados na Fase 1.
+4. Execute as migrations iniciais (`python manage.py migrate`).
+5. Crie o Superusuário usando os dados informados na seção de variáveis (utilize `python manage.py createsuperuser --noinput` e defina a senha via shell, ou crie interativamente).
 
-### Agente 2: Desenvolvedor Backend Django
-```text
-Atue como o Agente 2: Desenvolvedor Backend Django.
-Baseado nos models gerados pelo Agente 1, quero que você escreva:
-1. As views usando Class-Based Views (ListView, DetailView, TemplateView).
-2. O arquivo 'admin.py' registrando TODOS os models, com filtros (list_filter), buscas (search_fields) e prepopulated_fields otimizados. Configure as classes ModelAdmin para os Banners e Testimonials.
-3. O 'settings.py' configurando o django-jazzmin, os apps instalados, configurações de media e arquivos estáticos, além da conexão de banco de dados via dj_database_url.
-Entregue os arquivos 'views.py', 'urls.py', 'settings.py' e 'admin.py'.
-```
+### Fase 3: Aplicativo "Empresa" (Gestão de Filiais)
+1. Crie o app `empresa`.
+2. Crie o modelo `Unidade` contendo:
+   - Nome da filial, Endereço completo, Cidade, Estado, CEP.
+   - Contatos: Telefone, Email, WhatsApp (usando regex/validators).
+   - Horários de funcionamento (TextField).
+   - Links: Rota do Google Maps (para botão "Traçar Rota") e URL do Iframe do Mapa (para embutir no site).
+   - Booleano `is_matriz` (Apenas uma pode ser matriz, usar no `save()` para garantir exclusividade).
+3. Após gerar as migrations (`makemigrations` e `migrate`), **Crie imediatamente a Primeira Unidade (Matriz)** no banco de dados (via `manage.py shell` ou Data Migration) usando os dados coletados na Seção 2. Isso garante que a Home do site (botões de rota, contato e rodapé) funcione sem erros de cara.
 
-### Agente 3: Desenvolvedor Frontend Django (Bootstrap 5)
-```text
-Atue como o Agente 3: Desenvolvedor Frontend Django.
-Você deve gerar o HTML das views DTL criadas pelo Agente 2. A estética deve ser modo escuro, premium, utilizando Bootstrap 5.3. 
-1. Crie o 'base.html' com uma Navbar responsiva e Footer imponente.
-2. Crie a página inicial (index/home), integrando o Model 'Banner' gerando um Bootstrap Carousel Dinâmico que itera sobre o context (banners rotativos).
-3. Na página inicial, integre também a seção de Depoimentos itearando sobre o Model 'Testimonial'.
-4. Crie as páginas necessárias para mapear as funcionalidades: {FUNCIONALIDADES}. (Páginas de listagem e detalhes).
-Entregue a estrutura e código completo dos templates principais.
-```
+### Fase 4: Aplicativo "Core" (Gestão de Conteúdo e Catálogo)
+1. Crie o app `core`.
+2. Implemente os seguintes modelos relacionais:
+   - **Campaign**: Título, subtítulo, status (ativa/inativa), data início/fim.
+   - **Banner**: Vinculado a uma Campaign. Imagem Desktop, Imagem Mobile, título, link de redirecionamento, ordem de exibição.
+   - **Category**: Nome, slug, ícone (classe do Bootstrap Icons, ex: `bi-tools`).
+   - **Product**: Vinculado a uma Category. Nome, slug, descrição, preço, preço promocional, imagem principal, flags booleanas (`is_active`, `is_highlight`).
+   - **Testimonial**: Nome do cliente, foto de perfil, texto, cidade, nota de 1 a 5 estrelas.
 
-### Agente 4: QA e Validador de Integração (Code Review)
-```text
-Atue como o Agente 4: Analista QA e Validador de Código.
-Sua função é revisar o código gerado pelos Agentes 1, 2 e 3 em busca de falhas arquiteturais, erros de sintaxe no ecossistema Django e problemas de integração.
-1. Verifique se todos os models criados pelo Agente 1 possuem suas respectivas rotas/views no Agente 2.
-2. Valide se os templates HTML do Agente 3 renderizam corretamente os contexts do Backend (ex: blocos for, if, filtros date, etc).
-3. Se apontar erros, rescreva os trechos problemáticos com as correções. Se estiver perfeito, dê o "Aval de Integração" e autorize o avanço para DevOps!
-```
+### Fase 5: O Painel Administrativo (Jazzmin + Custom Dashboard)
+1. Ative o `django-jazzmin` no `INSTALLED_APPS` (antes do `django.contrib.admin`).
+2. Configure o `JAZZMIN_SETTINGS` no `settings.py` para usar tema dark e o nome da nova empresa.
+3. Crie um template customizado para o painel em `templates/admin/index.html` (sobrescrevendo o do Jazzmin).
+4. No `index.html`, crie 4 "Stats Cards" no topo usando CSS translúcido (Glassmorphism dark):
+   - Produtos Cadastrados (Count total).
+   - Produtos em Destaque (Count de `is_highlight=True`).
+   - Campanhas Ativas (No ar).
+   - Campanhas Inativas (Pausadas).
+   *(Crie um arquivo `admin_stats.py` em `templatetags` para injetar esses dados no painel).*
 
-### Agente 5: DevOps / Setup de Infraestrutura Base
-```text
-Atue como o Agente 5: Desenvolvedor DevOps/Infra.
-Com base no que foi validado pelo Agente 4, encapsule o projeto para estar pronto para nuvem (Docker/Supabase).
-1. Escreva o 'requirements.txt' com as bibliotecas essenciais (django, gunicorn, django-jazzmin, psycopg2-binary, dj-database-url, pillow, python-dotenv, etc.).
-2. Escreva o 'Dockerfile' otimizado e o 'docker-compose.yml' simulando a conexão com Postgres.
-3. Escreva um 'entrypoint.sh' que rode migrações e colete estáticos nativamente.
-4. Gere um '.env.example' claro.
-Entregue os arquivos de configuração de deploy.
-```
+### Fase 6: O Frontend (Design System Isolado)
+1. Crie um arquivo `static/css/design_system.css`.
+2. Defina as variáveis de cor (CSS Custom Properties `:root`) usando as cores estabelecidas na **Fase 2**.
+3. Crie os templates em `templates/core/`:
+   - `base.html`: Navbar fixo no topo, footer com links rápidos, e botão flutuante de WhatsApp puxando os dados do modelo `Unidade` (`is_matriz=True`).
+   - `home.html`: 
+     - Carrossel no topo carregando apenas Banners da **Campaign ativa** (usando a tag `<picture>` para alternar imagem mobile/desktop nativamente).
+     - Seção de Diferenciais (Ícones + Texto).
+     - Seção "Produtos em Destaque" limitados a 4 ou 8.
+     - Seção "Categorias".
+     - Seção "Depoimentos".
+     - Seção "Nossas Lojas/Unidades" com botão de rotas, WhatsApp e o Iframe do Google Maps embutido (exigindo `title=` no iframe para acessibilidade).
+   - `products.html`: Catálogo completo com paginação e filtro por categoria.
+   - `product_detail.html`: Página isolada de um produto com botão "Orçar via WhatsApp".
+
+### Fase 7: Auditoria Final (A11y e Lighthouse 100/100)
+1. Todo o HTML gerado deve seguir semântica rigorosa (Hierarquia perfeita: H1 -> H2 -> H3, sem pular níveis).
+2. Todo link e botão deve ter contraste WCAG AA+ em relação ao seu fundo.
+3. Botões isolados no mobile devem ter área de clique (`target-size`) de no mínimo 48x48px (inclusive dots de carrossel).
+4. Imagens devem usar `loading="lazy"`, exceto os banners do carrossel que devem usar `loading="eager"` na primeira foto.
 
 ---
 
-## Fluxo à Parte: Auditoria de Segurança e Privacidade (LGPD/GDPR)
-
-Quando o projeto base for finalizado ou aprovado, inicie **isoladamente** um fluxo focado na defesa do sistema e regulamentação de dados usando este prompt:
-
-### Agente 6: Auditor de Cibersegurança e Privacidade
-```text
-Atue como Agente 6: Especialista em Segurança Ofensiva e Computação Privada (LGPD/GDPR).
-Faça uma varredura rigorosa na arquitetura e no código finalizado do projeto Django "{NOME_PROJETO}".
-1. **Privacidade e Dados (LGPD/GDPR):** Avalie como dados pessoais/sensíveis e os models interagem. Aponte onde aplicar consentimentos (Checkbox Terms), flags de ofuscação (PII), e exclusão definitiva de contas. 
-2. **Autenticação e Permissões:** Verifique se as Views bloqueiam acesso não autorizado (`LoginRequiredMixin`, decorators ou JWT tokens para APIs).
-3. **Defesas Web Comuns:** Confirme a sanitização de inputs nos forms renderizados em DTL (usando CSRF Tokens) e configuração rígida do `settings.py` (CORS headers, SECURITY_MIDDLEWARE, SECURE_HSTS_SECONDS = 31536000, DEBUG=False).
-4. Forneça trechos de código com Hardening de Segurança e middlewares de Throttling (Rate Limiting) caso aplicável.
-```
+## 📝 Resumo do Processo
+Ao aplicar este documento em um novo prompt, você garante que o novo sistema herdará **toda a performance técnica, SEO, acessibilidade, escalabilidade de banco em cloud e facilidade de gestão do admin**, personalizando apenas a maquiagem estética para o novo cliente!

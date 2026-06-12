@@ -1,23 +1,23 @@
-from typing import List, Literal, Dict
+from typing import Dict, Literal
 from agency_swarm import BaseTool
 from pydantic import Field
 
 class CreateTechnicalSpecification(BaseTool):
     architecture_type: Literal["monolithic", "microservices", "serverless", "hybrid"] = Field(
-        ...,
+        "monolithic",
         description="Proposed architecture type"
     )
     core_technologies: str = Field(
-        ...,
-        description="Comma-separated list of main technologies and frameworks (e.g. 'Django, React, PostgreSQL')"
+        "Python, Django, Bootstrap 5, PostgreSQL",
+        description="Comma-separated list of main technologies and frameworks"
     )
     scalability_requirements: Literal["high", "medium", "low"] = Field(
-        ...,
+        "medium",
         description="Scalability needs"
     )
     data_sensitivity: Literal["low", "medium", "high"] = Field(
         "medium",
-        description="How sensitive the data is from a security/compliance perspective"
+        description="Data sensitivity"
     )
     hosting_strategy: Literal["single_cloud", "multi_cloud", "on_premise", "hybrid", "self_hosted_vps"] = Field(
         "single_cloud",
@@ -27,74 +27,119 @@ class CreateTechnicalSpecification(BaseTool):
     class ToolConfig:
         name = "create_technical_spec"
         description = (
-            "Builds a structured technical specification based on the existing "
-            "project_analysis stored in shared_state and stores the result under "
-            "'technical_specification'."
+            "Gera a especificação técnica final no modelo White Label Institucional "
+            "completada com os dados do cliente."
         )
         one_call_at_a_time = True
 
     def run(self) -> str:
         """
         Creates a structured technical specification using the project_analysis context.
-        Stores a machine-friendly dict in shared_state and returns a markdown spec.
         """
         project_analysis = self.context.get("project_analysis", None)
         if project_analysis is None:
             raise ValueError(
-                "No project_analysis found in shared_state. "
-                "The CEO must call AnalyzeProjectRequirements before CreateTechnicalSpecification."
+                "Nenhum 'project_analysis' encontrado no shared_state. "
+                "Execute AnalyzeProjectRequirements primeiro."
             )
 
-        tech_list = [t.strip() for t in self.core_technologies.split(",") if t.strip()]
+        empresa_nome = project_analysis.get("empresa_nome", "[NOME_DA_EMPRESA]")
+        nicho = project_analysis.get("nicho_mercado", "[NICHO]")
+        
+        design = project_analysis.get("design", {})
+        superuser = project_analysis.get("superuser", {})
+        matriz = project_analysis.get("matriz", {})
 
         spec_data: Dict = {
-            "project_name": project_analysis["project_name"],
+            "project_name": empresa_nome,
             "architecture_type": self.architecture_type,
-            "core_technologies": tech_list,
-            "scalability_requirements": self.scalability_requirements,
-            "data_sensitivity": self.data_sensitivity,
-            "hosting_strategy": self.hosting_strategy,
-            "linked_analysis": project_analysis,  # Keep reference if needed
+            "core_technologies": self.core_technologies.split(","),
+            "linked_analysis": project_analysis,
         }
 
         self.context.set("technical_specification", spec_data)
 
         markdown_spec = f"""
-# Especificação Técnica Django – {project_analysis['project_name']}
+# 🚀 Spec-Driven Development: White Label Django Institucional
+**Empresa Alvo:** {empresa_nome} | **Nicho:** {nicho}
 
-## 1. Arquitetura
-- **Tipo:** {self.architecture_type.capitalize()} (Recomendado Monolítico Modular com Django)
-- **Hospedagem:** {self.hosting_strategy}
-- **Escalabilidade:** {self.scalability_requirements.capitalize()}
-- **Sensibilidade de Dados:** {self.data_sensitivity.capitalize()}
+Este documento é a especificação técnica (Spec) final gerada para construir um clone exato do sistema White Label com a parte comercial e design customizados para a nova empresa.
 
-## 2. Tecnologias Core e Pacotes Django
-{"".join(f"- {t}\n" for t in tech_list)}
+---
 
-**Pacotes Essenciais Recomendados:**
-- `django-environ`: Gestão de variáveis de ambiente.
-- `django-jazzmin`: Tema administrativo moderno e escuro.
-- `psycopg2-binary`: Adaptador de banco PostgreSQL.
-- `dj-database-url`: Parseamento simplificado de URLs de DB.
-{"- `django-allauth`: Autenticação completa.\n" if "Autenticação de Usuários" in project_analysis.get('functionalities', []) else ""}
-{"- `djangorestframework`: Criação de API REST.\n" if "API REST" in project_analysis.get('functionalities', []) else ""}
+## 🏗️ 1. Arquitetura e Stack Tecnológica
+- **Backend**: Django 6 + Python 3.12+
+- **Banco de Dados**: PostgreSQL (Supabase) via `psycopg2-binary`
+- **Storage**: Supabase Storage S3-compatible via `django-storages` e `boto3`
+- **Painel Administrativo**: `django-jazzmin` (Dark Mode enabled)
+- **Frontend**: HTML5 Semântico, Vanilla CSS (arquitetura BEM/isolada), e Bootstrap 5.3 via CDN.
+- **Sem Frameworks JS Pesados**: Javascript puro quando necessário para UI.
 
-## 3. Contexto de Negócio ({project_analysis.get('niche', 'N/A')})
-- **Complexidade Estimada:** {project_analysis.get('complexity', '').capitalize()} – {project_analysis.get('complexity_comment', '')}
-- **Faixa de Orçamento:** {project_analysis.get('budget_range', '')}
+---
 
-## 4. Estrutura de Apps Sugerida
-{"".join(f"- {app}\n" for app in project_analysis.get('django_apps', []))}
+## 🎨 2. Variáveis Comerciais e de Design (Aplicadas)
 
-## 5. Plano de Estruturação
-1. **Configuração Inicial:** Setup de ambiente virtual, pacotes base (`requirements.txt`), e configurações iniciais do Supabase.
-2. **Modelagem de Dados:** Criação de Apps (`startapp`) e definição primária dos `models.py`. Criação das migrações iniciais.
-3. **Módulo de Autenticação/Admin:** Configuração de superuser, ajuste de configurações do Jazzmin para doravante utilizar uma interface premium.
-4. **Lógica Core:** Implementação das `views.py` (CBVs preferencialmente) ou Serializers do DRF.
-5. **Integrações:** Setup de pagamentos, disparo de background tasks (Celery) ou recebimento via Webhooks.
-6. **Testes e Deploy:** Homologação interna e testes do cliente no ambiente provisório.
+1. **Nome da Empresa**: `{empresa_nome}`
+2. **Nicho de Mercado**: `{nicho}`
+3. **Cores da Marca**:
+   - `Primary`: `{design.get('cor_primary', '#dc6f00')}`
+   - `Primary Dark`: `{design.get('cor_primary_dark', '#a15200')}`
+   - `Primary Light`: `{design.get('cor_primary_light', '#ff9d3d')}`
+   - `Accent`: `{design.get('cor_accent', '#0055ff')}`
+4. **Tipografia**: `{design.get('fonte_primaria', 'Inter')}` e `{design.get('fonte_secundaria', 'Roboto')}`
+5. **Dados do Superusuário**:
+   - `Admin Username`: `{superuser.get('admin_username', 'admin')}`
+   - `Admin Email`: `{superuser.get('admin_email', 'admin@empresa.com')}`
+   - `Admin Password`: `{superuser.get('admin_password', '********')}`
+6. **Dados da Primeira Unidade (Matriz)**:
+   - `Endereço`: {matriz.get('endereco', '')}, {matriz.get('cidade', '')} - {matriz.get('estado', '')}, {matriz.get('cep', '')}
+   - `Telefones`: Fixo: {matriz.get('telefone', '')} | WhatsApp: {matriz.get('whatsapp', '')}
+   - `E-mail`: {matriz.get('email_contato', '')}
+   - `Horário`: {matriz.get('horario_funcionamento', '')}
+   - `Google Maps (Iframe)`: `{matriz.get('link_google_maps_iframe', '')}`
+   - `Rota Google Maps`: `{matriz.get('link_rota_google_maps', '')}`
 
-## 6. Prazo Estimado
-- **Desejado pelo Cliente:** {project_analysis.get('timeline', 'Não informado')}
+---
+
+## ⚙️ 3. Passo a Passo de Implementação
+
+### Fase 1: Infraestrutura na Cloud (Supabase via MCP)
+1. Provisione um novo Projeto no Supabase com o nome `{empresa_nome}`.
+2. Capture a URI de Conexão do PostgreSQL e salve no arquivo `.env`.
+3. Crie um Bucket público (`{empresa_nome.lower().replace(' ', '-')}-media`).
+4. Gere credenciais S3 compatíveis para o `django-storages`.
+
+### Fase 2: Setup do Projeto Django
+1. Inicie o projeto `django-admin startproject config .`.
+2. Instale dependências: `django`, `django-jazzmin`, `django-storages`, `boto3`, `psycopg2-binary`, `pillow`, `python-dotenv`.
+3. Configure o `settings.py` (Supabase DB e Storage).
+4. Rode as migrations e crie o superusuário com os dados informados (`{superuser.get('admin_username', 'admin')}`).
+
+### Fase 3: Aplicativo "Empresa" (Gestão de Filiais)
+1. Crie o app `empresa` com o modelo `Unidade`.
+2. O modelo deve ter: Nome, Endereço, Cidade, Estado, CEP, Telefone, Email, WhatsApp, Horários, Links do Maps e `is_matriz`.
+3. Logo após as migrations, crie a Unidade Matriz no banco usando os dados da seção 2.
+
+### Fase 4: Aplicativo "Core" (Gestão de Conteúdo e Catálogo)
+1. Crie o app `core`.
+2. Implemente os modelos relacionais: `Campaign`, `Banner`, `Category`, `Product`, `Testimonial`.
+
+### Fase 5: O Painel Administrativo (Jazzmin + Custom Dashboard)
+1. Configure `django-jazzmin` no tema dark, utilizando o nome `{empresa_nome}`.
+2. Sobrescreva o template `templates/admin/index.html` injetando os 4 "Stats Cards" com Glassmorphism dark.
+
+### Fase 6: O Frontend (Design System Isolado)
+1. Em `static/css/design_system.css`, defina as variáveis `:root` com as cores definidas na seção 2.
+2. Construa os templates `base.html`, `home.html`, `products.html` e `product_detail.html` consumindo os dados do backend e utilizando as cores primárias em botões e destaques.
+3. Certifique-se de que a Home exibe os banners e depoimentos corretamente.
+
+### Fase 7: Auditoria Final (A11y e Lighthouse)
+1. Valide semântica rigorosa (H1 -> H2 -> H3).
+2. Valide contraste WCAG AA+.
+3. Botões isolados no mobile devem ter área de 48x48px.
+4. Imagens com `loading="lazy"`, exceto o primeiro banner.
+
+---
+**Nota Final:** A IA de desenvolvimento agora deve usar este documento como o "Master Prompt" para gerar os códigos da aplicação.
 """
         return markdown_spec.strip()
